@@ -1,0 +1,6 @@
+{
+  "name": "CHINH PHỤC KÌ THI CUỐI KÌ 1 - TOÁN 11 (KNTT)",
+  "description": "Ứng dụng ôn tập và thi thử Cuối kì 1 môn Toán 11 (Kết nối tri thức với cuộc sống) với ngân hàng hơn 110 câu hỏi 3 dạng thức, sinh số liệu động, bàn phím số ảo và phân tích sư phạm.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
