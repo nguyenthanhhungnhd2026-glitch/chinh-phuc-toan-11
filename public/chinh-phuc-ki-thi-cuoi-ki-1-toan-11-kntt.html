@@ -6,9 +6,9 @@
   <title>CHINH PHỤC KÌ THI CUỐI KÌ 1 - TOÁN 11 (KNTT)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" onload="window.__rerenderMathIfNeeded && window.__rerenderMathIfNeeded()"></script>
   <style>
     :root {
       --bg-sky: #F1F5F9;
@@ -47,7 +47,7 @@
       margin: 0;
       padding: 0;
       overflow: hidden;
-      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-family: 'Inter', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       color: var(--ink-main);
       background: #F1F5F9;
       touch-action: manipulation;
@@ -61,9 +61,10 @@
 
     .katex {
       display: inline-block;
-      margin: 0 2px;
-      vertical-align: middle;
-      font-size: 1.03em;
+      margin: 0 1.5px;
+      vertical-align: baseline;
+      white-space: nowrap;
+      font-size: 1.04em;
     }
 
     .app-shell {
@@ -661,11 +662,11 @@
       background: #FFFFFF;
       border: 1px solid #E2E8F0;
       border-radius: var(--radius-lg);
-      padding: 17px 15px 19px;
+      padding: 14px 15px 15px;
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
-      gap: 10px;
+      gap: 8px;
       flex: 0 1 auto;
       min-height: 0;
       overflow-y: auto;
@@ -683,21 +684,41 @@
     }
 
     .tf-prompt-inline {
-      font-size: 13px;
-      font-weight: 800;
+      font-size: 12.5px;
+      font-weight: 700;
       color: #1D4ED8;
       background: #EFF6FF;
       border-left: 3px solid #2563EB;
-      padding: 6px 10px;
+      padding: 5px 10px;
       border-radius: 8px;
       line-height: 1.35;
     }
 
     .question-stem {
-      font-size: 17.5px;
-      font-weight: 600;
-      line-height: 1.6;
+      font-size: 16.5px;
+      font-weight: 500;
+      line-height: 1.62;
       color: var(--ink-main);
+      overflow-wrap: break-word;
+    }
+
+    .q-diagram-wrap {
+      width: 100%;
+      height: 142px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .q-diagram-wrap svg {
+      width: 100%;
+      height: 100%;
+      max-width: 288px;
+      display: block;
     }
 
     .hint-box {
@@ -706,9 +727,9 @@
       border-radius: 12px;
       padding: 8px 11px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 500;
       color: #78350F;
-      line-height: 1.45;
+      line-height: 1.5;
       display: none;
     }
     .hint-box.visible {
@@ -744,7 +765,7 @@
       cursor: pointer;
       font-family: inherit;
       font-size: 13.5px;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--ink-main);
       transition: transform 0.14s var(--ease-press), border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
     }
@@ -1202,6 +1223,7 @@
         </div>
         <div class="tf-prompt-inline" id="arena-tf-prompt" style="display:none;">Xét tính đúng sai của mệnh đề sau:</div>
         <div class="question-stem" id="arena-q-stem"></div>
+        <div class="q-diagram-wrap" id="arena-q-diagram" style="display:none;"></div>
         <div class="hint-box" id="arena-hint-box"></div>
       </div>
 
@@ -1975,6 +1997,603 @@
     }
 
     // =========================================================================
+    // TỰ ĐỘNG VẼ HÌNH HỌC KHÔNG GIAN (NÉT LIỀN / NÉT ĐỨT) & ĐỒ THỊ VECTOR SVG
+    // =========================================================================
+    function svgWrap(inner, label) {
+      return (
+        '<svg viewBox="0 0 280 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' +
+        escapeHtml(label || "Hình minh họa toán học") +
+        '">' +
+        inner +
+        "</svg>"
+      );
+    }
+
+    function svgLine(x1, y1, x2, y2, opts) {
+      const o = opts || {};
+      const stroke = o.color || (o.dashed ? "#334155" : "#0F172A");
+      const width = o.width || (o.dashed ? 1.45 : 1.75);
+      const dash = o.dashed ? ' stroke-dasharray="4,4"' : "";
+      return (
+        '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' +
+        stroke + '" stroke-width="' + width + '"' + dash + ' stroke-linecap="round"/>'
+      );
+    }
+
+    function svgPoly(pts, opts) {
+      const o = opts || {};
+      const fill = o.fill || "none";
+      const stroke = o.stroke || "none";
+      const width = o.width || 1.2;
+      const dash = o.dashed ? ' stroke-dasharray="4,4"' : "";
+      const pStr = pts.map((p) => p[0] + "," + p[1]).join(" ");
+      return '<polygon points="' + pStr + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + width + '"' + dash + ' stroke-linejoin="round"/>';
+    }
+
+    function svgDot(x, y, color, r) {
+      return '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 2.3) + '" fill="' + (color || "#0F172A") + '"/>';
+    }
+
+    function svgHollowDot(x, y, color) {
+      return '<circle cx="' + x + '" cy="' + y + '" r="3.2" fill="#F8FAFC" stroke="' + (color || "#2563EB") + '" stroke-width="1.8"/>';
+    }
+
+    function svgLabel(x, y, txt, opts) {
+      const o = opts || {};
+      const color = o.color || "#0F172A";
+      const size = o.size || 12;
+      const anchor = o.anchor || "middle";
+      const italic = o.italic !== false;
+      const font = italic
+        ? "KaTeX_Math, 'Times New Roman', Georgia, serif"
+        : "'Inter', 'Be Vietnam Pro', sans-serif";
+      const style = italic ? "italic" : "normal";
+      const weight = o.weight || (italic ? "600" : "700");
+      return (
+        '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" fill="' + color +
+        '" font-family="' + font + '" font-style="' + style + '" font-weight="' + weight +
+        '" font-size="' + size + '" style="paint-order:stroke;stroke:#F8FAFC;stroke-width:3px;stroke-linejoin:round;">' +
+        escapeHtml(txt) +
+        "</text>"
+      );
+    }
+
+    function drawPyramidSABCD(variant) {
+      // Phép chiếu song song từ phía trước-phải:
+      // Đỉnh S ở trên, A nằm phía sau bên trong -> SA, AB, AD NÉT ĐỨT; SB, SC, SD, BC, CD NÉT LIỀN.
+      const S = [134, 20];
+      let A = [102, 82];
+      let B = [58, 118];
+      let C = [194, 118];
+      let D = [238, 82];
+      if (variant === "trapezoid") {
+        A = [104, 82];
+        B = [72, 118];
+        C = [196, 122];
+        D = [238, 74];
+      } else if (variant === "quad") {
+        A = [106, 80];
+        B = [60, 118];
+        C = [184, 124];
+        D = [236, 84];
+      }
+
+      let s = svgPoly([S, B, C, D], { fill: "rgba(219, 234, 254, 0.2)" });
+      // Cạnh khuất (nét đứt)
+      s += svgLine(S[0], S[1], A[0], A[1], { dashed: true });
+      s += svgLine(A[0], A[1], B[0], B[1], { dashed: true });
+      s += svgLine(A[0], A[1], D[0], D[1], { dashed: true });
+
+      if (variant === "inter_line") {
+        // Giao tuyến d qua S song song AB, CD
+        s += svgLine(62, 20, 214, 20, { color: "#2563EB", width: 1.7 });
+        s += svgLabel(223, 24, "d", { color: "#2563EB" });
+      } else if (variant === "center_o_mid_m") {
+        // 2 đường chéo AC, BD nét đứt cắt tại O; M là trung điểm SC; OM nét đứt
+        s += svgLine(A[0], A[1], C[0], C[1], { dashed: true, color: "#64748B", width: 1.25 });
+        s += svgLine(B[0], B[1], D[0], D[1], { dashed: true, color: "#64748B", width: 1.25 });
+        const O = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2];
+        const M = [(S[0] + C[0]) / 2, (S[1] + C[1]) / 2];
+        s += svgLine(O[0], O[1], M[0], M[1], { dashed: true, color: "#2563EB", width: 1.75 });
+        s += svgDot(O[0], O[1], "#2563EB", 2.5);
+        s += svgDot(M[0], M[1], "#2563EB", 2.5);
+        s += svgLabel(O[0] + 2, O[1] + 13, "O", { color: "#2563EB" });
+        s += svgLabel(M[0] + 11, M[1] + 2, "M", { color: "#2563EB" });
+      } else if (variant === "mid_mn") {
+        const M = [(S[0] + A[0]) / 2, (S[1] + A[1]) / 2];
+        const N = [(S[0] + B[0]) / 2, (S[1] + B[1]) / 2];
+        s += svgLine(M[0], M[1], N[0], N[1], { dashed: true, color: "#2563EB", width: 1.75 });
+        s += svgDot(M[0], M[1], "#2563EB", 2.5);
+        s += svgDot(N[0], N[1], "#2563EB", 2.5);
+        s += svgLabel(M[0] + 10, M[1] + 2, "M", { color: "#2563EB" });
+        s += svgLabel(N[0] - 11, N[1] + 2, "N", { color: "#2563EB" });
+        s += svgLabel((A[0] + B[0]) / 2 - 14, (A[1] + B[1]) / 2 + 2, "12", { color: "#2563EB", italic: false, size: 10.5 });
+      }
+
+      // Cạnh nhìn thấy (nét liền)
+      s += svgLine(S[0], S[1], B[0], B[1]);
+      s += svgLine(S[0], S[1], C[0], C[1]);
+      s += svgLine(S[0], S[1], D[0], D[1]);
+      s += svgLine(B[0], B[1], C[0], C[1]);
+      s += svgLine(C[0], C[1], D[0], D[1]);
+
+      [S, A, B, C, D].forEach((p) => { s += svgDot(p[0], p[1]); });
+      s += svgLabel(S[0], S[1] - 7, "S");
+      s += svgLabel(A[0] - 9, A[1] - 4, "A");
+      s += svgLabel(B[0] - 10, B[1] + 4, "B");
+      s += svgLabel(C[0] + 10, C[1] + 4, "C");
+      s += svgLabel(D[0] + 10, D[1] + 2, "D");
+      return svgWrap(s, "Hình chóp S.ABCD với SA, AB, AD nét đứt");
+    }
+
+    function drawTetrahedron(variant) {
+      const A = [136, 18];
+      const B = [58, 108];
+      const C = [152, 124];
+      const D = [236, 94];
+      let s = svgPoly([A, B, C, D], { fill: "rgba(219, 234, 254, 0.2)" });
+      // BD khuất -> nét đứt
+      s += svgLine(B[0], B[1], D[0], D[1], { dashed: true });
+      if (variant === "centroids") {
+        const M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+        const G1 = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3];
+        const G2 = [(A[0] + B[0] + D[0]) / 3, (A[1] + B[1] + D[1]) / 3];
+        s += svgLine(C[0], C[1], M[0], M[1], { color: "#94A3B8", width: 1.2 });
+        s += svgLine(D[0], D[1], M[0], M[1], { dashed: true, color: "#94A3B8", width: 1.2 });
+        s += svgLine(G1[0], G1[1], G2[0], G2[1], { dashed: true, color: "#2563EB", width: 1.75 });
+        s += svgDot(M[0], M[1], "#64748B", 2);
+        s += svgDot(G1[0], G1[1], "#2563EB", 2.5);
+        s += svgDot(G2[0], G2[1], "#2563EB", 2.5);
+        s += svgLabel(M[0] - 11, M[1] - 2, "M", { color: "#64748B", size: 11 });
+        s += svgLabel(G1[0] - 11, G1[1] + 10, "G₁", { color: "#2563EB", size: 11 });
+        s += svgLabel(G2[0] + 11, G2[1] - 5, "G₂", { color: "#2563EB", size: 11 });
+      }
+      // Cạnh nhìn thấy -> nét liền
+      s += svgLine(A[0], A[1], B[0], B[1]);
+      s += svgLine(A[0], A[1], C[0], C[1]);
+      s += svgLine(A[0], A[1], D[0], D[1]);
+      s += svgLine(B[0], B[1], C[0], C[1]);
+      s += svgLine(C[0], C[1], D[0], D[1]);
+      [A, B, C, D].forEach((p) => { s += svgDot(p[0], p[1]); });
+      s += svgLabel(A[0], A[1] - 6, variant === "sabc" ? "S" : "A");
+      s += svgLabel(B[0] - 10, B[1] + 4, variant === "sabc" ? "A" : "B");
+      s += svgLabel(C[0], C[1] + 12, variant === "sabc" ? "B" : "C");
+      s += svgLabel(D[0] + 10, D[1] + 3, variant === "sabc" ? "C" : "D");
+      return svgWrap(s, "Tứ diện với cạnh khuất vẽ nét đứt");
+    }
+
+    function drawBoxPrism(variant) {
+      // Hình hộp ABCD.A'B'C'D': AA', AB, AD nét đứt; các cạnh còn lại nét liền
+      const A1 = [96, 22], B1 = [64, 46], C1 = [186, 46], D1 = [218, 22];
+      const A = [84, 96], B = [52, 120], C = [174, 120], D = [206, 96];
+      let s = svgPoly([A1, B1, B, C, D, D1], { fill: "rgba(219, 234, 254, 0.18)" });
+      if (variant === "parallel_planes") {
+        s += svgPoly([A, B1, D1], { fill: "rgba(37, 99, 235, 0.14)" });
+        s += svgPoly([B, C1, D], { fill: "rgba(16, 185, 129, 0.14)" });
+        s += svgLine(A[0], A[1], B1[0], B1[1], { dashed: true, color: "#2563EB", width: 1.5 });
+        s += svgLine(A[0], A[1], D1[0], D1[1], { dashed: true, color: "#2563EB", width: 1.5 });
+        s += svgLine(B1[0], B1[1], D1[0], D1[1], { color: "#2563EB", width: 1.6 });
+        s += svgLine(B[0], B[1], C1[0], C1[1], { color: "#059669", width: 1.6 });
+        s += svgLine(C1[0], C1[1], D[0], D[1], { color: "#059669", width: 1.6 });
+        s += svgLine(B[0], B[1], D[0], D[1], { dashed: true, color: "#059669", width: 1.5 });
+      }
+      // 3 cạnh khuất xuất phát từ A -> nét đứt
+      s += svgLine(A[0], A[1], A1[0], A1[1], { dashed: true });
+      s += svgLine(A[0], A[1], B[0], B[1], { dashed: true });
+      s += svgLine(A[0], A[1], D[0], D[1], { dashed: true });
+      // Đáy trên & các cạnh nhìn thấy -> nét liền
+      [[A1, B1], [B1, C1], [C1, D1], [D1, A1], [B, B1], [C, C1], [D, D1], [B, C], [C, D]].forEach(([p, q]) => {
+        s += svgLine(p[0], p[1], q[0], q[1]);
+      });
+      [A, B, C, D, A1, B1, C1, D1].forEach((p) => { s += svgDot(p[0], p[1], "#0F172A", 2); });
+      s += svgLabel(A1[0] - 8, A1[1] - 5, "A'", { size: 11 });
+      s += svgLabel(B1[0] - 10, B1[1] + 1, "B'", { size: 11 });
+      s += svgLabel(C1[0] + 10, C1[1] + 2, "C'", { size: 11 });
+      s += svgLabel(D1[0] + 10, D1[1] - 4, "D'", { size: 11 });
+      s += svgLabel(A[0] - 9, A[1] - 2, "A", { size: 11 });
+      s += svgLabel(B[0] - 10, B[1] + 5, "B", { size: 11 });
+      s += svgLabel(C[0] + 10, C[1] + 5, "C", { size: 11 });
+      s += svgLabel(D[0] + 10, D[1] + 2, "D", { size: 11 });
+      return svgWrap(s, "Hình hộp ABCD.A'B'C'D' với AA', AB, AD nét đứt");
+    }
+
+    function drawTriangularPrism(variant) {
+      const A1 = [92, 22], B1 = [160, 42], C1 = [228, 22];
+      const A = [70, 108], B = [138, 126], C = [206, 106];
+      let s = svgPoly([A1, B1, C1, C, B, A], { fill: "rgba(219, 234, 254, 0.18)" });
+      // Cạnh đáy sau AC khuất -> nét đứt
+      s += svgLine(A[0], A[1], C[0], C[1], { dashed: true });
+      if (variant === "amn") {
+        const M = [(B[0] + B1[0]) / 2, (B[1] + B1[1]) / 2];
+        const N = [(C[0] + C1[0]) / 2, (C[1] + C1[1]) / 2];
+        s += svgPoly([A, M, N], { fill: "rgba(37, 99, 235, 0.14)" });
+        s += svgLine(A[0], A[1], M[0], M[1], { color: "#2563EB", width: 1.7 });
+        s += svgLine(M[0], M[1], N[0], N[1], { color: "#2563EB", width: 1.7 });
+        s += svgLine(A[0], A[1], N[0], N[1], { dashed: true, color: "#2563EB", width: 1.6 });
+        s += svgDot(M[0], M[1], "#2563EB", 2.5);
+        s += svgDot(N[0], N[1], "#2563EB", 2.5);
+        s += svgLabel(M[0] + 10, M[1] + 6, "M", { color: "#2563EB" });
+        s += svgLabel(N[0] + 10, N[1] + 2, "N", { color: "#2563EB" });
+      }
+      [[A1, B1], [B1, C1], [C1, A1], [A, A1], [B, B1], [C, C1], [A, B], [B, C]].forEach(([p, q]) => {
+        s += svgLine(p[0], p[1], q[0], q[1]);
+      });
+      [A, B, C, A1, B1, C1].forEach((p) => { s += svgDot(p[0], p[1], "#0F172A", 2.1); });
+      s += svgLabel(A1[0] - 9, A1[1] - 4, "A'", { size: 11 });
+      s += svgLabel(B1[0] + 9, B1[1] + 5, "B'", { size: 11 });
+      s += svgLabel(C1[0] + 10, C1[1] - 3, "C'", { size: 11 });
+      s += svgLabel(A[0] - 10, A[1] + 3, "A", { size: 11 });
+      s += svgLabel(B[0], B[1] + 11, "B", { size: 11 });
+      s += svgLabel(C[0] + 10, C[1] + 4, "C", { size: 11 });
+      return svgWrap(s, "Hình lăng trụ tam giác với AC nét đứt");
+    }
+
+    function drawPolygonPrism(sides) {
+      if (sides === 3) return drawTriangularPrism("plain");
+      if (sides === 4) return drawBoxPrism("plain");
+      // Ngũ giác / đa giác đều trong phép chiếu song song
+      const top = [[116, 16], [174, 16], [210, 32], [164, 48], [94, 42]];
+      const dx = -12, dy = 72;
+      const bot = top.map((p) => [p[0] + dx, p[1] + dy]);
+      let s = svgPoly([top[0], top[1], top[2], bot[2], bot[3], bot[4], top[4]], { fill: "rgba(219, 234, 254, 0.18)" });
+      // Cạnh khuất: cạnh bên 0 và cạnh đáy sau 4-0, 0-1, 1-2
+      s += svgLine(top[0][0], top[0][1], bot[0][0], bot[0][1], { dashed: true });
+      s += svgLine(bot[4][0], bot[4][1], bot[0][0], bot[0][1], { dashed: true });
+      s += svgLine(bot[0][0], bot[0][1], bot[1][0], bot[1][1], { dashed: true });
+      s += svgLine(bot[1][0], bot[1][1], bot[2][0], bot[2][1], { dashed: true });
+      // Đỉnh nhìn thấy & mặt trên nét liền
+      for (let i = 0; i < 5; i++) {
+        const nxt = (i + 1) % 5;
+        s += svgLine(top[i][0], top[i][1], top[nxt][0], top[nxt][1]);
+        if (i !== 0) s += svgLine(top[i][0], top[i][1], bot[i][0], bot[i][1]);
+      }
+      s += svgLine(bot[2][0], bot[2][1], bot[3][0], bot[3][1]);
+      s += svgLine(bot[3][0], bot[3][1], bot[4][0], bot[4][1]);
+      top.forEach((p) => { s += svgDot(p[0], p[1], "#0F172A", 2); });
+      bot.forEach((p) => { s += svgDot(p[0], p[1], "#0F172A", 2); });
+      s += svgLabel(232, 74, sides + "-giác", { color: "#2563EB", italic: false, size: 10.5 });
+      return svgWrap(s, "Hình lăng trụ đa giác");
+    }
+
+    function drawThreeParallelPlanes() {
+      const planes = [
+        { y: 16, lbl: "(P)" },
+        { y: 58, lbl: "(Q)" },
+        { y: 100, lbl: "(R)" }
+      ];
+      let s = "";
+      planes.forEach((pl) => {
+        s += svgPoly(
+          [[54, pl.y], [224, pl.y], [204, pl.y + 20], [34, pl.y + 20]],
+          { fill: "rgba(219, 234, 254, 0.42)", stroke: "#475569", width: 1.25 }
+        );
+        s += svgLabel(238, pl.y + 13, pl.lbl, { color: "#1D4ED8", size: 11 });
+      });
+      // Cát tuyến d (trái) và d' (phải): nét liền trên mặt phẳng, nét đứt đoạn khuất dưới mặt phẳng
+      const A = [98, 26], B = [90, 68], C = [82, 110];
+      const A1 = [152, 26], B1 = [166, 68], C1 = [180, 110];
+      // Trên (P)
+      s += svgLine(102, 6, A[0], A[1], { color: "#0F172A" });
+      s += svgLine(146, 6, A1[0], A1[1], { color: "#0F172A" });
+      // Giữa (P) và (Q): đoạn khuất ngay dưới (P) nét đứt
+      s += svgLine(A[0], A[1], 96, 36, { dashed: true });
+      s += svgLine(96, 36, B[0], B[1]);
+      s += svgLine(A1[0], A1[1], 155, 36, { dashed: true });
+      s += svgLine(155, 36, B1[0], B1[1]);
+      // Giữa (Q) và (R)
+      s += svgLine(B[0], B[1], 88, 78, { dashed: true });
+      s += svgLine(88, 78, C[0], C[1]);
+      s += svgLine(B1[0], B1[1], 169, 78, { dashed: true });
+      s += svgLine(169, 78, C1[0], C1[1]);
+      // Dưới (R)
+      s += svgLine(C[0], C[1], 80, 120, { dashed: true });
+      s += svgLine(C[0] - 2, 120, 78, 129);
+      s += svgLine(C1[0], C1[1], 183, 120, { dashed: true });
+      s += svgLine(183, 120, 186, 129);
+
+      [A, B, C, A1, B1, C1].forEach((p) => { s += svgDot(p[0], p[1], "#2563EB", 2.4); });
+      s += svgLabel(104, 12, "d", { size: 11 });
+      s += svgLabel(142, 12, "d'", { size: 11 });
+      s += svgLabel(A[0] - 11, A[1] - 1, "A", { size: 10.5 });
+      s += svgLabel(B[0] - 11, B[1] - 1, "B", { size: 10.5 });
+      s += svgLabel(C[0] - 11, C[1] - 1, "C", { size: 10.5 });
+      s += svgLabel(A1[0] + 12, A1[1] - 1, "A'", { size: 10.5 });
+      s += svgLabel(B1[0] + 12, B1[1] - 1, "B'", { size: 10.5 });
+      s += svgLabel(C1[0] + 12, C1[1] - 1, "C'", { size: 10.5 });
+      return svgWrap(s, "Ba mặt phẳng song song (P), (Q), (R) và hai cát tuyến");
+    }
+
+    function drawTwoPlanesCut() {
+      // Hai mặt phẳng song song (P), (Q) bị cắt bởi (R) theo 2 giao tuyến a // b
+      let s = "";
+      s += svgPoly([[62, 26], [228, 26], [202, 54], [36, 54]], { fill: "rgba(219, 234, 254, 0.45)", stroke: "#475569", width: 1.3 });
+      s += svgPoly([[62, 84], [228, 84], [202, 112], [36, 112]], { fill: "rgba(219, 234, 254, 0.45)", stroke: "#475569", width: 1.3 });
+      // Mặt phẳng (R) cắt nghiêng
+      s += svgLine(104, 10, 174, 10, { color: "#2563EB", width: 1.4 });
+      s += svgLine(104, 10, 88, 40, { color: "#2563EB", width: 1.4 });
+      s += svgLine(174, 10, 158, 40, { color: "#2563EB", width: 1.4 });
+      // Giao tuyến a trên (P) và b trên (Q)
+      s += svgLine(88, 40, 158, 40, { color: "#2563EB", width: 2 });
+      // Phần (R) khuất dưới (P)
+      s += svgLine(88, 40, 80, 54, { dashed: true, color: "#2563EB", width: 1.4 });
+      s += svgLine(158, 40, 150, 54, { dashed: true, color: "#2563EB", width: 1.4 });
+      s += svgLine(80, 54, 58, 98, { color: "#2563EB", width: 1.4 });
+      s += svgLine(150, 54, 128, 98, { color: "#2563EB", width: 1.4 });
+      s += svgLine(58, 98, 128, 98, { color: "#2563EB", width: 2 });
+      s += svgLabel(238, 42, "(P)", { color: "#1D4ED8", size: 11 });
+      s += svgLabel(238, 100, "(Q)", { color: "#1D4ED8", size: 11 });
+      s += svgLabel(184, 14, "(R)", { color: "#2563EB", size: 11 });
+      s += svgLabel(122, 36, "a", { color: "#2563EB", size: 11 });
+      s += svgLabel(94, 94, "b", { color: "#2563EB", size: 11 });
+      return svgWrap(s, "Hai mặt phẳng song song bị cắt theo hai giao tuyến song song");
+    }
+
+    function drawLineParallelPlane(withPlaneQ) {
+      let s = svgPoly([[68, 76], [234, 76], [202, 114], [36, 114]], { fill: "rgba(219, 234, 254, 0.45)", stroke: "#475569", width: 1.35 });
+      s += svgLine(78, 95, 194, 95, { color: "#0F172A", width: 1.75 });
+      s += svgLine(78, 30, 194, 30, { color: "#2563EB", width: 1.9 });
+      if (withPlaneQ) {
+        s += svgLine(78, 30, 78, 95, { color: "#64748B", width: 1.3 });
+        s += svgLine(194, 30, 194, 95, { color: "#64748B", width: 1.3 });
+        s += svgLabel(206, 52, "(Q)", { color: "#64748B", size: 11 });
+        s += svgLabel(136, 107, "b", { color: "#0F172A", size: 11 });
+      } else {
+        s += svgLabel(136, 107, "d'", { color: "#0F172A", size: 11 });
+      }
+      s += svgLabel(136, 24, "d", { color: "#2563EB", size: 12 });
+      s += svgLabel(232, 98, "(P)", { color: "#1D4ED8", size: 11 });
+      return svgWrap(s, "Đường thẳng song song với mặt phẳng");
+    }
+
+    function drawParallelProjection(withM) {
+      let s = svgPoly([[64, 82], [238, 82], [208, 120], [34, 120]], { fill: "rgba(219, 234, 254, 0.45)", stroke: "#475569", width: 1.35 });
+      const A = [92, 24], B = [196, 40];
+      const A1 = [78, 100], B1 = [182, 102];
+      s += svgLine(A[0], A[1], B[0], B[1], { color: "#0F172A", width: 1.9 });
+      s += svgLine(A1[0], A1[1], B1[0], B1[1], { color: "#2563EB", width: 1.9 });
+      s += svgLine(A[0], A[1], A1[0], A1[1], { dashed: true, color: "#64748B", width: 1.35 });
+      s += svgLine(B[0], B[1], B1[0], B1[1], { dashed: true, color: "#64748B", width: 1.35 });
+      // Phương chiếu Delta
+      s += svgLine(228, 22, 218, 62, { color: "#059669", width: 1.5 });
+      s += svgLabel(238, 36, "Δ", { color: "#059669", size: 11 });
+      s += svgDot(A[0], A[1]);
+      s += svgDot(B[0], B[1]);
+      s += svgDot(A1[0], A1[1], "#2563EB");
+      s += svgDot(B1[0], B1[1], "#2563EB");
+      s += svgLabel(A[0] - 10, A[1] - 2, "A", { size: 11 });
+      s += svgLabel(B[0] + 10, B[1] - 2, "B", { size: 11 });
+      s += svgLabel(A1[0] - 10, A1[1] + 10, "A'", { color: "#2563EB", size: 11 });
+      s += svgLabel(B1[0] + 12, B1[1] + 10, "B'", { color: "#2563EB", size: 11 });
+      if (withM) {
+        const M = [A[0] + 0.4 * (B[0] - A[0]), A[1] + 0.4 * (B[1] - A[1])];
+        const M1 = [A1[0] + 0.4 * (B1[0] - A1[0]), A1[1] + 0.4 * (B1[1] - A1[1])];
+        s += svgLine(M[0], M[1], M1[0], M1[1], { dashed: true, color: "#64748B", width: 1.3 });
+        s += svgDot(M[0], M[1], "#E11D48", 2.4);
+        s += svgDot(M1[0], M1[1], "#E11D48", 2.4);
+        s += svgLabel(M[0] + 2, M[1] - 8, "M", { color: "#E11D48", size: 11 });
+        s += svgLabel(M1[0] + 2, M1[1] + 12, "M'", { color: "#E11D48", size: 11 });
+      }
+      s += svgLabel(234, 104, "(P)", { color: "#1D4ED8", size: 11 });
+      return svgWrap(s, "Phép chiếu song song lên mặt phẳng (P)");
+    }
+
+    function drawSpatialBasics(kind) {
+      let s = "";
+      if (kind === "3pts") {
+        s += svgPoly([[66, 30], [234, 30], [202, 108], [34, 108]], { fill: "rgba(219, 234, 254, 0.45)", stroke: "#475569", width: 1.35 });
+        const A = [94, 82], B = [144, 46], C = [184, 86];
+        s += svgLine(A[0], A[1], B[0], B[1], { color: "#2563EB", width: 1.6 });
+        s += svgLine(B[0], B[1], C[0], C[1], { color: "#2563EB", width: 1.6 });
+        s += svgLine(C[0], C[1], A[0], A[1], { color: "#2563EB", width: 1.6 });
+        [A, B, C].forEach((p) => { s += svgDot(p[0], p[1], "#0F172A", 2.5); });
+        s += svgLabel(A[0] - 10, A[1] + 4, "A");
+        s += svgLabel(B[0], B[1] - 7, "B");
+        s += svgLabel(C[0] + 10, C[1] + 4, "C");
+        s += svgLabel(232, 92, "(P)", { color: "#1D4ED8", size: 11 });
+      } else if (kind === "3lines") {
+        s += svgLine(52, 32, 224, 32, { color: "#0F172A", width: 1.75 });
+        s += svgLine(68, 66, 240, 66, { color: "#2563EB", width: 1.75 });
+        s += svgLine(44, 100, 216, 100, { color: "#0F172A", width: 1.75 });
+        s += svgLabel(234, 35, "a");
+        s += svgLabel(250, 69, "b", { color: "#2563EB" });
+        s += svgLabel(226, 103, "c");
+      } else {
+        // Đường thẳng cắt mặt phẳng & không đồng phẳng (a trong (P), b đâm xuyên (P) nét đứt phần dưới)
+        s += svgPoly([[66, 48], [234, 48], [202, 94], [34, 94]], { fill: "rgba(219, 234, 254, 0.45)", stroke: "#475569", width: 1.35 });
+        s += svgLine(64, 78, 198, 78, { color: "#0F172A", width: 1.75 });
+        s += svgLine(146, 14, 134, 62, { color: "#2563EB", width: 1.8 });
+        s += svgLine(134, 62, 126, 94, { dashed: true, color: "#2563EB", width: 1.6 });
+        s += svgLine(126, 94, 120, 120, { color: "#2563EB", width: 1.8 });
+        s += svgDot(134, 62, "#2563EB", 2.5);
+        s += svgLabel(192, 72, "a");
+        s += svgLabel(156, 22, "b", { color: "#2563EB" });
+        s += svgLabel(232, 82, "(P)", { color: "#1D4ED8", size: 11 });
+      }
+      return svgWrap(s, "Hình minh họa quan hệ trong không gian");
+    }
+
+    function drawTrigCircle(angleRad, angleText) {
+      const cx = 140, cy = 68, r = 46;
+      let s = "";
+      // Trục tọa độ
+      s += svgLine(62, cy, 218, cy, { color: "#64748B", width: 1.25 });
+      s += svgLine(cx, 122, cx, 12, { color: "#64748B", width: 1.25 });
+      // Đường tròn lượng giác
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="rgba(219,234,254,0.22)" stroke="#0F172A" stroke-width="1.6"/>';
+      // Nhãn góc phần tư
+      s += svgLabel(cx + 26, cy - 22, "I", { color: "#94A3B8", italic: false, size: 10 });
+      s += svgLabel(cx - 26, cy - 22, "II", { color: "#94A3B8", italic: false, size: 10 });
+      s += svgLabel(cx - 26, cy + 28, "III", { color: "#94A3B8", italic: false, size: 10 });
+      s += svgLabel(cx + 26, cy + 28, "IV", { color: "#94A3B8", italic: false, size: 10 });
+      s += svgLabel(226, cy + 4, "cos", { color: "#475569", size: 10.5 });
+      s += svgLabel(cx + 14, 16, "sin", { color: "#475569", size: 10.5 });
+      s += svgLabel(cx - 8, cy + 12, "O", { size: 10.5 });
+      s += svgLabel(cx + r + 9, cy + 11, "A", { size: 10.5 });
+
+      if (typeof angleRad === "number") {
+        const mx = Math.round((cx + r * Math.cos(angleRad)) * 10) / 10;
+        const my = Math.round((cy - r * Math.sin(angleRad)) * 10) / 10;
+        s += svgLine(cx, cy, mx, my, { color: "#2563EB", width: 1.9 });
+        s += svgLine(mx, my, mx, cy, { dashed: true, color: "#2563EB", width: 1.2 });
+        s += svgLine(mx, my, cx, my, { dashed: true, color: "#2563EB", width: 1.2 });
+        s += svgDot(mx, my, "#2563EB", 3);
+        const lx = mx >= cx ? mx + 12 : mx - 12;
+        const ly = my <= cy ? my - 6 : my + 13;
+        s += svgLabel(lx, ly, angleText || "M", { color: "#2563EB", size: 11 });
+      }
+      return svgWrap(s, "Đường tròn lượng giác");
+    }
+
+    function drawTrigWave(fnName, cutY) {
+      let s = "";
+      const ox = 46, cy = 68, scaleX = 28; // pi = scaleX * pi? Use x in [0, 2pi] mapped to [ox, ox + 190]
+      // Axes
+      s += svgLine(28, cy, 256, cy, { color: "#475569", width: 1.3 });
+      s += svgLine(ox, 122, ox, 12, { color: "#475569", width: 1.3 });
+      // y = 1 and y = -1 dashed guides
+      const amp = 36;
+      s += svgLine(36, cy - amp, 250, cy - amp, { dashed: true, color: "#94A3B8", width: 1.1 });
+      s += svgLine(36, cy + amp, 250, cy + amp, { dashed: true, color: "#94A3B8", width: 1.1 });
+      s += svgLabel(ox - 10, cy - amp + 4, "1", { color: "#64748B", italic: false, size: 10 });
+      s += svgLabel(ox - 13, cy + amp + 4, "-1", { color: "#64748B", italic: false, size: 10 });
+      s += svgLabel(ox - 9, cy + 12, "O", { size: 10.5 });
+      s += svgLabel(260, cy + 4, "x", { size: 11 });
+      s += svgLabel(ox - 10, 18, "y", { size: 11 });
+
+      // Curve over [-0.35pi, 2.2pi]
+      const xStart = -0.35 * Math.PI;
+      const xEnd = 2.15 * Math.PI;
+      const pxPerRad = 180 / (2 * Math.PI);
+      const pts = [];
+      for (let i = 0; i <= 70; i++) {
+        const rad = xStart + (i / 70) * (xEnd - xStart);
+        const px = Math.round((ox + rad * pxPerRad) * 10) / 10;
+        const val = fnName === "cos" ? Math.cos(rad) : Math.sin(rad);
+        const py = Math.round((cy - amp * val) * 10) / 10;
+        pts.push((i === 0 ? "M" : "L") + px + "," + py);
+      }
+      s += '<path d="' + pts.join(" ") + '" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/>';
+      const piX = Math.round(ox + Math.PI * pxPerRad);
+      const twoPiX = Math.round(ox + 2 * Math.PI * pxPerRad);
+      s += svgDot(piX, cy, "#475569", 1.8);
+      s += svgDot(twoPiX, cy, "#475569", 1.8);
+      s += svgLabel(piX, cy + 13, "π", { color: "#475569", size: 10.5 });
+      s += svgLabel(twoPiX + 2, cy + 13, "2π", { color: "#475569", size: 10.5 });
+
+      if (typeof cutY === "number") {
+        const lineY = Math.round((cy - amp * cutY) * 10) / 10;
+        s += svgLine(36, lineY, 246, lineY, { dashed: true, color: "#E11D48", width: 1.5 });
+        s += svgLabel(252, lineY + 4, "m", { color: "#E11D48", size: 10.5 });
+      }
+      return svgWrap(s, "Đồ thị hàm số lượng giác");
+    }
+
+    function drawContinuityGraph() {
+      let s = "";
+      s += svgLine(36, 98, 246, 98, { color: "#475569", width: 1.3 });
+      s += svgLine(78, 120, 78, 14, { color: "#475569", width: 1.3 });
+      // Đường cong liên tục tại x0 (kèm điểm giới hạn)
+      s += '<path d="M44,90 Q110,72 152,50 T232,26" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/>';
+      const x0 = 152, y0 = 50;
+      s += svgLine(x0, y0, x0, 98, { dashed: true, color: "#64748B", width: 1.2 });
+      s += svgLine(78, y0, x0, y0, { dashed: true, color: "#64748B", width: 1.2 });
+      s += svgHollowDot(x0, y0, "#2563EB");
+      s += svgLabel(x0, 112, "x₀", { color: "#2563EB", size: 11 });
+      s += svgLabel(62, y0 + 4, "L", { color: "#2563EB", size: 11 });
+      s += svgLabel(70, 110, "O", { size: 10.5 });
+      s += svgLabel(252, 102, "x", { size: 11 });
+      s += svgLabel(68, 20, "y", { size: 11 });
+      return svgWrap(s, "Đồ thị khảo sát tính liên tục tại x0");
+    }
+
+    function buildQuestionDiagramSvg(q) {
+      if (!q || !q.q) return "";
+      const txt = q.q;
+      const id = q.id || "";
+
+      // 1. Hình chóp S.ABCD
+      if (/S\.ABCD/i.test(txt)) {
+        if (id === "c4_q9" || /giao tuyến/i.test(txt)) return drawPyramidSABCD("inter_line");
+        if (id === "c4_q11" || /tâm \$?O/i.test(txt)) return drawPyramidSABCD("center_o_mid_m");
+        if (id === "c4_q17" || /hình thang/i.test(txt)) return drawPyramidSABCD("trapezoid");
+        if (id === "c4_q24" || /trung điểm/i.test(txt)) return drawPyramidSABCD("mid_mn");
+        return drawPyramidSABCD("quad");
+      }
+
+      // 2. Tứ diện / Hình chóp S.ABC
+      if (/tứ diện/i.test(txt) || /S\.ABC\b/i.test(txt)) {
+        if (id === "c4_q12" || /trọng tâm/i.test(txt)) return drawTetrahedron("centroids");
+        return drawTetrahedron(/S\.ABC\b/i.test(txt) ? "sabc" : "plain");
+      }
+
+      // 3. Hình hộp
+      if (/hình hộp/i.test(txt)) {
+        if (id === "c4_q19" || /AB'D'/.test(txt)) return drawBoxPrism("parallel_planes");
+        return drawBoxPrism("plain");
+      }
+
+      // 4. Hình lăng trụ
+      if (/lăng trụ/i.test(txt)) {
+        if (id === "c4_q13" || /AMN/.test(txt)) return drawTriangularPrism("amn");
+        if (/tam giác/i.test(txt)) return drawTriangularPrism("plain");
+        const sideMatch = txt.match(/\$(\d+)\$\s*cạnh/);
+        const sides = sideMatch ? parseInt(sideMatch[1], 10) : 3;
+        return drawPolygonPrism(sides);
+      }
+
+      // 5. Định lí Thalès / 3 mặt phẳng song song
+      if (/ba mặt phẳng/i.test(txt) || /Thalès/i.test(q.skill || "")) {
+        return drawThreeParallelPlanes();
+      }
+
+      // 6. Phép chiếu song song
+      if (/phép chiếu song song/i.test(txt)) {
+        return drawParallelProjection(/điểm \$?M/i.test(txt) || id === "c4_q25");
+      }
+
+      // 7. Hai mặt phẳng song song
+      if (/hai mặt phẳng.*song song|mặt phẳng \$\(Q\)\$|mặt phẳng \$\(R\)\$/i.test(txt)) {
+        return drawTwoPlanesCut();
+      }
+
+      // 8. Đường thẳng song song mặt phẳng
+      if (/nằm trong mặt phẳng|song song với một mặt phẳng|cắt \$\(P\)\$ theo giao tuyến/i.test(txt)) {
+        return drawLineParallelPlane(/giao tuyến|mặt phẳng \$\(Q\)\$/i.test(txt));
+      }
+
+      // 9. Các câu hình học không gian nền tảng còn lại (Chương IV)
+      if (q.ch === "IV") {
+        if (/cách xác định một mặt phẳng/i.test(txt)) return drawSpatialBasics("3pts");
+        if (/ba đường thẳng phân biệt/i.test(txt)) return drawSpatialBasics("3lines");
+        return drawSpatialBasics("skew");
+      }
+
+      // 10. Đường tròn lượng giác & góc phần tư
+      if (/đường tròn lượng giác|góc phần tư/i.test(txt)) {
+        if (id === "c1_q5") return drawTrigCircle((5 * Math.PI) / 6, "5π/6");
+        if (id === "c1_q31") return drawTrigCircle(-Math.PI / 4, "M");
+        return drawTrigCircle((2 * Math.PI) / 3, "α");
+      }
+
+      // 11. Đồ thị hàm số lượng giác & đếm nghiệm trên đoạn/khoảng
+      if (/đồ thị|hàm số chẵn|chu kì/i.test(txt) && q.ch === "I") {
+        if (/cos/i.test(txt)) return drawTrigWave("cos");
+        return drawTrigWave("sin");
+      }
+      if (q.ch === "I" && /trên (đoạn|khoảng)/i.test(txt)) {
+        if (/cos/i.test(txt)) return drawTrigWave("cos", 0.5);
+        return drawTrigWave("sin", 0.5);
+      }
+
+      // 12. Đồ thị khảo sát tính liên tục / nghiệm phương trình (Chương V)
+      if (/liên tục tại|gián đoạn|cắt trục/i.test(txt) && q.ch === "V") {
+        return drawContinuityGraph();
+      }
+
+      return "";
+    }
+
+    // =========================================================================
     // WEB AUDIO API SOUND ENGINE
     // =========================================================================
     let audioCtx = null;
@@ -2357,6 +2976,16 @@
 
       document.getElementById("arena-q-stem").innerHTML = renderMathHtml(q.q);
 
+      const diagramEl = document.getElementById("arena-q-diagram");
+      const diagramSvg = buildQuestionDiagramSvg(q);
+      if (diagramSvg) {
+        diagramEl.innerHTML = diagramSvg;
+        diagramEl.style.display = "flex";
+      } else {
+        diagramEl.innerHTML = "";
+        diagramEl.style.display = "none";
+      }
+
       const zone = document.getElementById("answer-zone");
       zone.innerHTML = "";
 
@@ -2688,6 +3317,12 @@
         // Silent fail: never disrupt UI
       }
     }
+
+    window.__rerenderMathIfNeeded = function () {
+      if (screens.arena && screens.arena.classList.contains("active") && state.questions[state.index]) {
+        renderCurrentQuestion();
+      }
+    };
 
     document.getElementById("btn-replay").addEventListener("click", startQuiz);
     document.getElementById("btn-back-lobby").addEventListener("click", () => {
