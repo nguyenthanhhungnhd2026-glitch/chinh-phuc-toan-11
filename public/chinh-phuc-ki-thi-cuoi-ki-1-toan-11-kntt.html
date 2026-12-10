@@ -285,6 +285,69 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 4px;
+    }
+    .section-label-title {
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .section-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .mini-action-pill {
+      appearance: none;
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #1E293B;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-family: inherit;
+      font-size: 9.5px;
+      font-weight: 800;
+      line-height: 1.25;
+      text-transform: none;
+      letter-spacing: 0;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s var(--ease-press), background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .mini-action-pill:active {
+      transform: scale(0.95);
+    }
+    .mini-action-pill.pill-shuffle {
+      border-color: #93C5FD;
+      background: #EFF6FF;
+      color: #1D4ED8;
+    }
+    .mini-action-pill.pill-update {
+      border-color: #A7F3D0;
+      background: #ECFDF5;
+      color: #047857;
+    }
+    .exam-code-tag {
+      display: inline-flex;
+      align-items: center;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #1D4ED8;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 999px;
+      padding: 1px 6px;
+      text-transform: none;
+      letter-spacing: 0;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.16s ease;
+    }
+    .exam-code-tag.shuffled {
+      background: #DCFCE7;
+      border-color: #86EFAC;
+      color: #047857;
+      transform: scale(1.05);
     }
 
     .identity-row {
@@ -1075,6 +1138,86 @@
       border-radius: 10px;
       align-self: flex-start;
     }
+
+    .update-bank-summary {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1E3A8A;
+      line-height: 1.4;
+    }
+
+    .update-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .update-btn-grid .btn-3d {
+      height: 38px;
+      font-size: 11.5px;
+      padding: 0 8px;
+    }
+
+    .update-textarea {
+      width: 100%;
+      min-height: 82px;
+      border-radius: 12px;
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      padding: 8px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #0F172A;
+      resize: vertical;
+      outline: none;
+      user-select: text;
+    }
+    .update-textarea:focus {
+      border-color: var(--primary);
+      background: #FFFFFF;
+    }
+
+    .update-tools-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 6px;
+    }
+    .update-tools-row .btn-3d {
+      height: 34px;
+      font-size: 10.5px;
+      padding: 0 6px;
+    }
+
+    .update-status-box {
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      display: none;
+    }
+    .update-status-box.info {
+      display: block;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1E40AF;
+    }
+    .update-status-box.ok {
+      display: block;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      color: #065F46;
+    }
+    .update-status-box.err {
+      display: block;
+      background: #FFF1F2;
+      border: 1px solid #FECDD3;
+      color: #BE123C;
+    }
   </style>
 </head>
 <body>
@@ -1122,8 +1265,11 @@
 
       <div class="lobby-card lobby-card-topics">
         <div class="section-label">
-          <span>Chọn chuyên đề ôn tập</span>
-          <span style="font-weight:700;color:#64748b;">5 Chương + Tổng hợp</span>
+          <span class="section-label-title">Chọn chuyên đề ôn tập</span>
+          <div class="section-actions">
+            <button type="button" class="mini-action-pill pill-shuffle" id="btn-shuffle-exam" title="Trộn ngẫu nhiên câu hỏi, đáp án và cấp mã đề mới">🔀 Trộn đề</button>
+            <button type="button" class="mini-action-pill pill-update" id="btn-open-update-exam" title="Cập nhật đề mới từ Google Sheets, AI hoặc JSON">🔄 Cập nhật đề</button>
+          </div>
         </div>
         <div class="topic-grid" id="topic-grid">
           <button type="button" class="topic-btn" data-topic="I">
@@ -1162,7 +1308,10 @@
       <div class="lobby-card">
         <div class="section-label">
           <span>Chế độ thi</span>
-          <span id="mode-summary-text" style="color:#059669;">12 TN + 4 Đ/S + 4 TLN</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;min-width:0;">
+            <span id="exam-code-pill" class="exam-code-tag mono">Mã 101</span>
+            <span id="mode-summary-text" style="color:#059669;">12 TN + 4 Đ/S + 4 TLN</span>
+          </span>
         </div>
         <div class="mode-grid" id="mode-grid">
           <button type="button" class="mode-btn selected" data-mode="full">Thi thử chuẩn (20 câu · 20:00)</button>
@@ -1308,6 +1457,39 @@
           </div>
         </div>
         <div class="modal-body-scroll" id="lb-modal-list"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: CẬP NHẬT ĐỀ MỚI & TRỘN ĐỀ ==================== -->
+    <div class="modal-backdrop" id="exam-update-modal" role="dialog" aria-modal="true" aria-label="Cập nhật kho đề mới">
+      <div class="modal-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span style="font-size:14.5px;font-weight:900;color:#0F172A;">🔄 Cập Nhật Đề Mới &amp; Kho Câu Hỏi</span>
+          <button type="button" class="top-pill-btn" id="btn-close-update-modal">Đóng</button>
+        </div>
+        <div class="modal-body-scroll">
+          <div class="update-bank-summary" id="update-bank-summary">
+            Kho mặc định: 204 câu chuẩn KNTT · Đề cập nhật: 0 câu
+          </div>
+          <div class="update-btn-grid">
+            <button type="button" class="btn-3d btn-primary" id="btn-sync-sheets">☁️ Tải từ Google Sheets</button>
+            <button type="button" class="btn-3d btn-emerald" id="btn-gen-new-exam">🤖 Tạo đề mới tự động</button>
+          </div>
+          <div style="font-size:11px;font-weight:700;color:#475569;margin-top:2px;">
+            Hoặc dán nhanh danh sách câu hỏi JSON (thêm vào kho thi thử):
+          </div>
+          <textarea
+            id="update-json-input"
+            class="update-textarea"
+            placeholder='[{"ch":"I","type":"mcq","lv":"Thông hiểu","skill":"PTLG","q":"Nghiệm của $\\sin x = 1$ là","opts":["$x=\\frac{\\pi}{2}+k2\\pi$","$x=k\\pi$","$x=k2\\pi$","$x=\\pi+k2\\pi$"],"ans":0,"exp":"..."}]'
+          ></textarea>
+          <div class="update-tools-row">
+            <button type="button" class="btn-3d btn-amber" id="btn-import-json">📥 Lưu đề JSON</button>
+            <button type="button" class="btn-3d btn-surface" id="btn-reset-seen">♻️ Làm mới đã thi</button>
+            <button type="button" class="btn-3d btn-coral" id="btn-clear-custom">🗑️ Xóa đề mới</button>
+          </div>
+          <div class="update-status-box" id="update-modal-status" role="status"></div>
+        </div>
       </div>
     </div>
 
@@ -1764,9 +1946,160 @@
     }
 
     // =========================================================================
-    // TRỘN ĐỀ CHỐNG HỌC VẸT THEO MA TRẬN 12 TN + 4 Đ/S + 4 TLN
+    // KHO ĐỀ CẬP NHẬT MỚI (GOOGLE SHEETS / AI / JSON) & TRỘN ĐỀ CHỐNG HỌC VẸT
     // =========================================================================
     const SEEN_STORAGE_KEY = "toan11_kntt_seen_ids_v1";
+    const CUSTOM_BANK_KEY = "toan11_kntt_custom_bank_v1";
+
+    function detectChapterKey(rawText) {
+      const s = String(rawText || "");
+      const m = s.match(/(?:Chương\s*)?(IV|III|II|V|I)\b/i);
+      if (m) return m[1].toUpperCase();
+      const lower = s.toLowerCase();
+      if (/lượng giác|sin|cos|tan|cot|chasles|rađian/.test(lower)) return "I";
+      if (/dãy số|cấp số cộng|cấp số nhân|truy hồi/.test(lower)) return "II";
+      if (/mẫu số liệu|trung bình|trung vị|tứ phân vị|mốt|ghép nhóm/.test(lower)) return "III";
+      if (/không gian|song song|chóp|tứ diện|lăng trụ|hình hộp|thalès|giao tuyến|phép chiếu/.test(lower)) return "IV";
+      if (/giới hạn|liên tục|\\lim/.test(lower)) return "V";
+      return "I";
+    }
+
+    function normalizeLevelLabel(rawLv) {
+      const s = String(rawLv || "").toLowerCase();
+      if (/vận dụng|vd|khó|nâng cao/.test(s)) return "Vận dụng";
+      if (/nhận biết|nb|cơ bản|dễ/.test(s)) return "Nhận biết";
+      return "Thông hiểu";
+    }
+
+    function normalizeImportedQuestion(raw, idx) {
+      if (!raw || typeof raw !== "object") return null;
+      const qText = String(raw.q || raw.question || raw.cauHoi || raw.noiDung || raw.stem || "").trim();
+      if (!qText) return null;
+
+      let opts = Array.isArray(raw.opts) ? raw.opts.map((x) => String(x || "").trim()).filter(Boolean) : [];
+      if (opts.length < 4) {
+        const cand = [
+          raw.optionA ?? raw.optA ?? raw.A ?? raw.a,
+          raw.optionB ?? raw.optB ?? raw.B ?? raw.b,
+          raw.optionC ?? raw.optC ?? raw.C ?? raw.c,
+          raw.optionD ?? raw.optD ?? raw.D ?? raw.d
+        ]
+          .map((x) => (x == null ? "" : String(x).trim()))
+          .filter(Boolean);
+        if (cand.length === 4) opts = cand;
+      }
+
+      const rawType = String(raw.type || raw.loai || "").toLowerCase().trim();
+      let type = "mcq";
+      if (rawType === "tf" || rawType === "ds" || rawType.includes("đúng")) type = "tf";
+      else if (rawType === "sa" || rawType === "tln" || rawType.includes("ngắn")) type = "sa";
+      else if (opts.length !== 4) {
+        const ansRaw = raw.ans ?? raw.answer ?? raw.dapAn;
+        if (typeof ansRaw === "boolean" || /^(true|false|đúng|sai)$/i.test(String(ansRaw || "").trim())) {
+          type = "tf";
+        } else {
+          type = "sa";
+        }
+      }
+
+      const ch = detectChapterKey((raw.ch || raw.chapter || raw.chuong || "") + " " + (raw.topic || raw.skill || "") + " " + qText);
+      const lv = normalizeLevelLabel(raw.lv || raw.level || raw.mucDo);
+      const skill = String(raw.skill || raw.topic || raw.dangBai || "Đề cập nhật mới").trim();
+      const exp = String(raw.exp || raw.explain || raw.explanation || raw.giaiThich || "Áp dụng kiến thức trọng tâm Toán 11 (KNTT) để giải.").trim();
+      const hint = raw.hint || raw.goiY ? String(raw.hint || raw.goiY).trim() : "";
+      const id = String(raw.id || ("upd_" + ch + "_" + Date.now().toString(36) + "_" + idx));
+
+      if (type === "mcq") {
+        if (opts.length !== 4) return null;
+        let ansIdx = 0;
+        const rawAns = raw.ans ?? raw.answer ?? raw.correctLetter ?? raw.dapAn;
+        if (typeof rawAns === "number" && rawAns >= 0 && rawAns <= 3) {
+          ansIdx = rawAns;
+        } else {
+          const letter = String(rawAns || "A").trim().toUpperCase();
+          const mapIdx = { A: 0, B: 1, C: 2, D: 3, "0": 0, "1": 1, "2": 2, "3": 3 };
+          ansIdx = letter in mapIdx ? mapIdx[letter] : 0;
+        }
+        return { id, ch, type: "mcq", lv, skill, q: qText, opts, ans: ansIdx, hint, exp, isCustom: true };
+      }
+
+      if (type === "tf") {
+        const rawAns = raw.ans ?? raw.answer ?? raw.dapAn;
+        const boolAns =
+          typeof rawAns === "boolean"
+            ? rawAns
+            : /^(true|đúng|đ|1|yes)$/i.test(String(rawAns || "").trim());
+        return { id, ch, type: "tf", lv, skill, q: qText, ans: boolAns, hint, exp, isCustom: true };
+      }
+
+      const saAns = String(raw.ans ?? raw.answer ?? raw.dapAn ?? "").trim();
+      if (!saAns) return null;
+      return { id, ch, type: "sa", lv, skill, q: qText, ans: saAns, hint, exp, isCustom: true };
+    }
+
+    function normalizeImportedQuestionsList(payload) {
+      let arr = [];
+      if (Array.isArray(payload)) arr = payload;
+      else if (payload && Array.isArray(payload.questions)) arr = payload.questions;
+      else if (payload && Array.isArray(payload.data)) arr = payload.data;
+      else if (payload && payload.data && Array.isArray(payload.data.questions)) arr = payload.data.questions;
+
+      if (arr.length > 0 && Array.isArray(arr[0])) {
+        const headers = arr[0].map((h) => String(h || "").trim().toLowerCase());
+        arr = arr.slice(1).map((row) => {
+          const obj = {};
+          headers.forEach((h, i) => {
+            obj[h] = row[i];
+          });
+          return {
+            ch: obj.ch || obj.chuong || obj["chương"] || obj.topic,
+            type: obj.type || obj.loai || obj["loại"],
+            lv: obj.lv || obj.mucdo || obj["mức độ"],
+            skill: obj.skill || obj.dangbai || obj["chuyên đề"],
+            q: obj.q || obj.question || obj.cauhoi || obj["câu hỏi"],
+            optionA: obj.optiona || obj.a || obj["đáp án a"],
+            optionB: obj.optionb || obj.b || obj["đáp án b"],
+            optionC: obj.optionc || obj.c || obj["đáp án c"],
+            optionD: obj.optiond || obj.d || obj["đáp án d"],
+            ans: obj.ans || obj.answer || obj.dapan || obj["đáp án"],
+            exp: obj.exp || obj.explain || obj.giaithich || obj["giải thích"]
+          };
+        });
+      }
+
+      return arr.map((item, i) => normalizeImportedQuestion(item, i)).filter(Boolean);
+    }
+
+    function loadCustomBank() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_BANK_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCustomBank(list, mergeExisting = true) {
+      const existing = mergeExisting ? loadCustomBank() : [];
+      const byKey = new Map();
+      [...existing, ...list].forEach((item) => {
+        if (!item || !item.q) return;
+        const key = item.type + "::" + item.q.trim();
+        byKey.set(key, { ...item, isCustom: true });
+      });
+      const finalArr = Array.from(byKey.values()).slice(-120);
+      try {
+        localStorage.setItem(CUSTOM_BANK_KEY, JSON.stringify(finalArr));
+      } catch {}
+      return finalArr;
+    }
+
+    function clearCustomBank() {
+      try {
+        localStorage.removeItem(CUSTOM_BANK_KEY);
+      } catch {}
+    }
 
     function getSeenIds() {
       try {
@@ -1790,6 +2123,12 @@
       } catch {
         // ignore sessionStorage limits
       }
+    }
+
+    function clearSeenIds() {
+      try {
+        sessionStorage.removeItem(SEEN_STORAGE_KEY);
+      } catch {}
     }
 
     function shuffleArray(arr) {
@@ -1818,9 +2157,10 @@
       function pickBatch(candidates, count) {
         if (count <= 0) return;
         const fresh = candidates.filter((q) => !usedIds.has(q.id));
-        const unseen = shuffleArray(fresh.filter((q) => !seenSet.has(q.id)));
+        const unseenCustom = shuffleArray(fresh.filter((q) => !seenSet.has(q.id) && q.isCustom));
+        const unseenStock = shuffleArray(fresh.filter((q) => !seenSet.has(q.id) && !q.isCustom));
         const seen = shuffleArray(fresh.filter((q) => seenSet.has(q.id)));
-        const ordered = [...unseen, ...seen];
+        const ordered = [...unseenCustom, ...unseenStock, ...seen];
 
         // If chapterWeights provided, try balancing Chapters IV (30%) and V (40%)
         if (chapterWeights) {
@@ -1877,50 +2217,57 @@
     function buildExamQuestions(topicKey, modeKey) {
       const seenSet = getSeenIds();
       const usedIds = new Set();
+      const customBank = loadCustomBank();
       const dynamicQuestions = generateDynamicPool();
-      const allPool = [...dynamicQuestions, ...QUESTION_BANK];
+      const allPool = [...customBank, ...dynamicQuestions, ...QUESTION_BANK];
       const scopedPool = topicKey === "ALL" ? allPool : allPool.filter((q) => q.ch === topicKey);
       const useWeights = topicKey === "ALL";
 
       let result = [];
       if (modeKey === "full") {
-        // 12 câu Trắc nghiệm nhiều phương án + 4 câu Đúng/Sai + 4 câu Trả lời ngắn = 20 câu
+        // 12 câu Trắc nghiệm nhiều phương án + 4 câu Đúng/Sai + 4 câu Trả lời ngắn = 20 câu (trộn ngẫu nhiên trong từng phần)
         const mcqPool = scopedPool.filter((q) => q.type === "mcq");
         const tfPool = scopedPool.filter((q) => q.type === "tf");
         const saPool = scopedPool.filter((q) => q.type === "sa");
 
-        const part1 = pickBySpec(
-          mcqPool,
-          12,
-          { "Nhận biết": 6, "Thông hiểu": 4, "Vận dụng": 2 },
-          useWeights,
-          seenSet,
-          usedIds
+        const part1 = shuffleArray(
+          pickBySpec(
+            mcqPool,
+            12,
+            { "Nhận biết": 6, "Thông hiểu": 4, "Vận dụng": 2 },
+            useWeights,
+            seenSet,
+            usedIds
+          )
         );
-        const part2 = pickBySpec(
-          tfPool,
-          4,
-          { "Nhận biết": 1, "Thông hiểu": 2, "Vận dụng": 1 },
-          useWeights,
-          seenSet,
-          usedIds
+        const part2 = shuffleArray(
+          pickBySpec(
+            tfPool,
+            4,
+            { "Nhận biết": 1, "Thông hiểu": 2, "Vận dụng": 1 },
+            useWeights,
+            seenSet,
+            usedIds
+          )
         );
-        const part3 = pickBySpec(
-          saPool,
-          4,
-          { "Nhận biết": 1, "Thông hiểu": 2, "Vận dụng": 1 },
-          useWeights,
-          seenSet,
-          usedIds
+        const part3 = shuffleArray(
+          pickBySpec(
+            saPool,
+            4,
+            { "Nhận biết": 1, "Thông hiểu": 2, "Vận dụng": 1 },
+            useWeights,
+            seenSet,
+            usedIds
+          )
         );
         result = [...part1, ...part2, ...part3];
       } else {
-        // Luyện riêng từng phần: 10 câu (10:00 phút)
+        // Luyện riêng từng phần: 10 câu (10:00 phút) trộn ngẫu nhiên
         const typePool = scopedPool.filter((q) => q.type === modeKey);
         const quota = modeKey === "mcq"
           ? { "Nhận biết": 5, "Thông hiểu": 3, "Vận dụng": 2 }
           : { "Nhận biết": 3, "Thông hiểu": 4, "Vận dụng": 3 };
-        result = pickBySpec(typePool, 10, quota, useWeights, seenSet, usedIds);
+        result = shuffleArray(pickBySpec(typePool, 10, quota, useWeights, seenSet, usedIds));
       }
 
       markSeenIds(result.map((q) => q.id));
@@ -2742,11 +3089,20 @@
     // =========================================================================
     // GAME STATE & CONTROLLERS
     // =========================================================================
+    function generateExamCode(prevCode) {
+      let code = Math.floor(101 + Math.random() * 899);
+      if (prevCode && code === prevCode) {
+        code = prevCode >= 999 ? 101 : prevCode + 1;
+      }
+      return code;
+    }
+
     const state = {
       playerName: "",
       avatar: "🦉",
       topic: "ALL",
       mode: "full",
+      examCode: generateExamCode(0),
       questions: [],
       index: 0,
       score: 0,
@@ -2856,6 +3212,204 @@
       setBgmEnabled(!bgmEnabled);
     });
 
+    let examCodeFlashTimer = null;
+
+    function refreshLobbyExamCode(highlight) {
+      const pill = document.getElementById("exam-code-pill");
+      if (!pill) return;
+      pill.textContent = (highlight ? "✓ Mã " : "Mã ") + state.examCode;
+      if (highlight) {
+        pill.classList.add("shuffled");
+        clearTimeout(examCodeFlashTimer);
+        examCodeFlashTimer = setTimeout(() => {
+          pill.classList.remove("shuffled");
+          pill.textContent = "Mã " + state.examCode;
+        }, 1400);
+      }
+    }
+
+    function shuffleExamCode(highlight = true) {
+      state.examCode = generateExamCode(state.examCode);
+      refreshLobbyExamCode(highlight);
+      playTone(660, 0.07, "triangle", 0.09, 0);
+      playTone(880, 0.08, "triangle", 0.08, 0.05);
+    }
+
+    function refreshUpdateModalSummary() {
+      const customList = loadCustomBank();
+      const summaryEl = document.getElementById("update-bank-summary");
+      if (summaryEl) {
+        summaryEl.textContent =
+          "Kho mặc định: " +
+          QUESTION_BANK.length +
+          " câu chuẩn KNTT · Đề cập nhật mới: " +
+          customList.length +
+          " câu · Mã đề hiện tại: " +
+          state.examCode;
+      }
+    }
+
+    function setUpdateModalStatus(kind, msg) {
+      const box = document.getElementById("update-modal-status");
+      if (!box) return;
+      if (!msg) {
+        box.className = "update-status-box";
+        box.textContent = "";
+        return;
+      }
+      box.className = "update-status-box " + kind;
+      box.textContent = msg;
+    }
+
+    async function syncQuestionsFromSheets() {
+      if (!GOOGLE_SHEET_WEBAPP_URL || GOOGLE_SHEET_WEBAPP_URL.includes("DAN_LINK")) {
+        setUpdateModalStatus("err", "Chưa cấu hình đường dẫn Google Apps Script.");
+        return;
+      }
+      setUpdateModalStatus("info", "Đang tải bộ đề mới từ Google Sheets...");
+      const targetUrl =
+        GOOGLE_SHEET_WEBAPP_URL +
+        (GOOGLE_SHEET_WEBAPP_URL.includes("?") ? "&" : "?") +
+        "action=getQuestions";
+
+      let payload = null;
+      try {
+        const directRes = await fetch(targetUrl, { method: "GET", redirect: "follow" });
+        if (directRes.ok) {
+          payload = await directRes.json();
+        }
+      } catch {
+        payload = null;
+      }
+
+      if (!payload && location.protocol.startsWith("http")) {
+        try {
+          const proxyRes = await fetch("/api/sheets", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ targetUrl, method: "GET" })
+          });
+          const proxyJson = await proxyRes.json();
+          if (!proxyRes.ok) {
+            setUpdateModalStatus("err", proxyJson.error || "Không thể đồng bộ Google Sheets.");
+            return;
+          }
+          payload = proxyJson.data ?? proxyJson;
+        } catch (err) {
+          setUpdateModalStatus("err", "Lỗi kết nối máy chủ khi tải Google Sheets.");
+          return;
+        }
+      }
+
+      const normalized = normalizeImportedQuestionsList(payload);
+      if (normalized.length === 0) {
+        setUpdateModalStatus(
+          "err",
+          "Google Sheets chưa có dữ liệu đề hợp lệ (hoặc hàm doGet chưa hỗ trợ ?action=getQuestions). Em có thể dùng nút Tạo đề mới tự động hoặc dán JSON bên dưới."
+        );
+        return;
+      }
+
+      const saved = saveCustomBank(normalized, true);
+      shuffleExamCode(true);
+      refreshUpdateModalSummary();
+      setUpdateModalStatus("ok", "✓ Đã cập nhật " + normalized.length + " câu từ Google Sheets (Tổng kho mới: " + saved.length + " câu).");
+    }
+
+    async function generateNewExamBatch() {
+      setUpdateModalStatus("info", "Đang tạo bộ đề mới với số liệu & câu hỏi mới...");
+      let imported = [];
+
+      if (location.protocol.startsWith("http")) {
+        try {
+          const topicFocus = state.topic === "ALL" ? "" : (CHAPTER_LABELS[state.topic] || "");
+          const res = await fetch("/api/generate-questions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ count: 15, topicFocus })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            imported = normalizeImportedQuestionsList(data);
+          }
+        } catch {
+          imported = [];
+        }
+      }
+
+      let sourceLabel = "AI";
+      if (imported.length === 0) {
+        sourceLabel = "tự động";
+        const generatedRaw = [...generateDynamicPool(), ...generateDynamicPool()];
+        imported = generatedRaw.map((item, idx) => ({
+          ...item,
+          id: "gen_" + Date.now().toString(36) + "_" + idx,
+          isCustom: true
+        }));
+      }
+
+      const saved = saveCustomBank(imported, true);
+      shuffleExamCode(true);
+      refreshUpdateModalSummary();
+      setUpdateModalStatus("ok", "✓ Đã tạo & cập nhật " + imported.length + " câu đề mới (" + sourceLabel + "). Tổng kho cập nhật: " + saved.length + " câu.");
+    }
+
+    document.getElementById("btn-shuffle-exam").addEventListener("click", () => {
+      shuffleExamCode(true);
+    });
+
+    document.getElementById("btn-open-update-exam").addEventListener("click", () => {
+      refreshUpdateModalSummary();
+      setUpdateModalStatus("", "");
+      document.getElementById("exam-update-modal").classList.add("open");
+    });
+
+    document.getElementById("btn-close-update-modal").addEventListener("click", () => {
+      document.getElementById("exam-update-modal").classList.remove("open");
+    });
+
+    document.getElementById("btn-sync-sheets").addEventListener("click", syncQuestionsFromSheets);
+    document.getElementById("btn-gen-new-exam").addEventListener("click", generateNewExamBatch);
+
+    document.getElementById("btn-import-json").addEventListener("click", () => {
+      const txtEl = document.getElementById("update-json-input");
+      const rawText = (txtEl.value || "").trim();
+      if (!rawText) {
+        setUpdateModalStatus("err", "Hãy dán chuỗi JSON danh sách câu hỏi vào ô bên trên trước.");
+        return;
+      }
+      try {
+        const parsed = JSON.parse(rawText);
+        const normalized = normalizeImportedQuestionsList(parsed);
+        if (normalized.length === 0) {
+          setUpdateModalStatus("err", "Không tìm thấy câu hỏi hợp lệ trong JSON (cần có trường q/question và opts/ans).");
+          return;
+        }
+        const saved = saveCustomBank(normalized, true);
+        txtEl.value = "";
+        shuffleExamCode(true);
+        refreshUpdateModalSummary();
+        setUpdateModalStatus("ok", "✓ Đã nhập thành công " + normalized.length + " câu hỏi mới (Tổng kho mới: " + saved.length + " câu).");
+      } catch {
+        setUpdateModalStatus("err", "JSON không đúng cú pháp. Kiểm tra lại dấu ngoặc hoặc dấu phẩy.");
+      }
+    });
+
+    document.getElementById("btn-reset-seen").addEventListener("click", () => {
+      clearSeenIds();
+      shuffleExamCode(true);
+      refreshUpdateModalSummary();
+      setUpdateModalStatus("ok", "✓ Đã làm mới danh sách câu đã thi và đổi sang Mã đề " + state.examCode + ".");
+    });
+
+    document.getElementById("btn-clear-custom").addEventListener("click", () => {
+      clearCustomBank();
+      shuffleExamCode(true);
+      refreshUpdateModalSummary();
+      setUpdateModalStatus("ok", "✓ Đã xóa bộ đề cập nhật và khôi phục kho 204 câu chuẩn KNTT.");
+    });
+
+    refreshLobbyExamCode(false);
     syncAudioButtons();
 
     function startQuiz() {
@@ -2949,7 +3503,7 @@
 
       const total = state.questions.length;
       document.getElementById("arena-progress-fill").style.width = Math.round((state.index / total) * 100) + "%";
-      document.getElementById("arena-q-index").textContent = "Câu " + (state.index + 1) + " / " + total;
+      document.getElementById("arena-q-index").textContent = "Mã " + state.examCode + " · Câu " + (state.index + 1) + " / " + total;
       document.getElementById("arena-q-skill").textContent = q.skill || "";
 
       const partTag = document.getElementById("arena-part-tag");
@@ -3229,7 +3783,7 @@
       const { top5, rank } = saveToLeaderboard(lbEntry);
 
       document.getElementById("sum-player-line").textContent = state.avatar + " " + state.playerName;
-      document.getElementById("sum-meta-line").textContent = topicLabel + " · Thời gian: " + timeStr + " · Max Combo: " + state.maxCombo;
+      document.getElementById("sum-meta-line").textContent = "Mã đề " + state.examCode + " · " + topicLabel + " · Thời gian: " + timeStr + " · Max Combo: " + state.maxCombo;
       document.getElementById("sum-score-num").textContent = state.score + "đ";
       document.getElementById("sum-rank-lbl").textContent = "Hạng #" + rank;
       document.getElementById("sum-accuracy-badge").textContent = correctCount + "/" + total + " câu đúng";
@@ -3287,6 +3841,7 @@
       // Gửi dữ liệu chạy ngầm về Google Apps Script (không làm thay đổi CSS/HTML)
       sendReportInBackground({
         type: "saveResult",
+        maDe: state.examCode,
         hoTenLop: state.playerName,
         chuyenDe: topicLabel,
         diemSo: state.score,
@@ -3324,7 +3879,10 @@
       }
     };
 
-    document.getElementById("btn-replay").addEventListener("click", startQuiz);
+    document.getElementById("btn-replay").addEventListener("click", () => {
+      shuffleExamCode(false);
+      startQuiz();
+    });
     document.getElementById("btn-back-lobby").addEventListener("click", () => {
       showScreen("lobby");
     });
